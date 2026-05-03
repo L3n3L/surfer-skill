@@ -46,7 +46,7 @@ Surfer 是一个基于 [Model Context Protocol (MCP)](https://modelcontextprotoc
 │  navigate_to()       →  打开网页                                 │
 │  analyze_page()      →  分析页面结构                             │
 │  interact_element()  →  执行操作                                 │
-│  take_screenshot()   →  截图保存                                 │
+│  take_screenshot()   →  截图保存（截图后必须读取）                    │
 │  generate_script()   →  生成脚本                                 │
 │  cleanup()           →  清理资源                                 │
 └─────────────────────────────┬───────────────────────────────────┘
@@ -125,12 +125,12 @@ Surfer 是一个基于 [Model Context Protocol (MCP)](https://modelcontextprotoc
 ```
 
 #### `take_screenshot`
-截取当前页面。
+截取当前页面。**重要：截图后必须用 Read 工具读取截图文件来查看页面状态！**
 
 ```json
 {
   "name": "take_screenshot",
-  "description": "截取当前页面",
+  "description": "截取当前页面。重要：截图后必须用 Read 工具读取截图文件来查看页面状态！",
   "parameters": {
     "type": "object",
     "properties": {
@@ -145,6 +145,13 @@ Surfer 是一个基于 [Model Context Protocol (MCP)](https://modelcontextprotoc
     }
   }
 }
+```
+
+**使用示例：**
+```python
+await take_screenshot(name="logged_in")
+# 截图保存到 ./screenshots/logged_in.png
+# 截图后必须读取: Read screenshot: ./screenshots/logged_in.png
 ```
 
 ### 页面分析
@@ -466,6 +473,7 @@ await interact_element(action="click", selector="input[type='submit']")
 
 # 6. 截图记录
 await take_screenshot(name="logged_in")
+# 截图后必须读取: Read screenshot: ./screenshots/logged_in.png
 ```
 
 ### 场景 2：批量数据提取
@@ -501,11 +509,13 @@ await interact_element("check", "#agree")
 
 # 提交
 await take_screenshot(name="before_submit")
+# 截图后必须读取: Read screenshot: ./screenshots/before_submit.png
 await interact_element("click", "button[type='submit']")
 
 # 验证结果
 await analyze_page()
 await take_screenshot(name="after_submit")
+# 截图后必须读取: Read screenshot: ./screenshots/after_submit.png
 ```
 
 ## 最佳实践
@@ -549,8 +559,10 @@ await interact_element(
 
 ```python
 await take_screenshot(name="step1_initial")
+# 截图后必须读取: Read screenshot: ./screenshots/step1_initial.png
 # 执行操作...
 await take_screenshot(name="step2_after_action")
+# 截图后必须读取: Read screenshot: ./screenshots/step2_after_action.png
 ```
 
 ### 5. 检查返回值
@@ -559,6 +571,7 @@ await take_screenshot(name="step2_after_action")
 result = await interact_element(action="click", selector="#submit")
 if not result["success"]:
     await take_screenshot(name="error_state")
+    # 截图后必须读取: Read screenshot: ./screenshots/error_state.png
     await analyze_page()  # 重新分析页面
 ```
 
